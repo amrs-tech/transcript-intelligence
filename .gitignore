@@ -1,0 +1,84 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cer
+*secret*
+*secrets*
+*credential*
+*credentials*
+*token*
+
+# Python/runtime caches
+.cache/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+pytest-cache-files-*/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Raw and processed data
+data/
+dataset/
+output/*
+!output/**/
+outputs/*
+!outputs/**/
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.arrow
+*.sqlite
+*.sqlite3
+*.db
+*.jsonl
+*.ndjson
+
+# Generated reports and presentation artifacts
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.pdf
+*.xls
+*.xlsx
+*.md
+!README.md
+
+# Rendered/exported media
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.svg
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.wav
+*.mp3
+!output/**/*.png
+!outputs/**/*.png
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+~$*
+Thumbs.db
+.DS_Store
+
+# Temporary probe files left by Windows/Python tooling
+/[0-9a-z_][0-9a-z_][0-9a-z_][0-9a-z_][0-9a-z_][0-9a-z_][0-9a-z_][0-9a-z_]

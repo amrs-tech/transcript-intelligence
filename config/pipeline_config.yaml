@@ -1,0 +1,43 @@
+paths:
+  raw_data_dir: "dataset"
+  processed_dir: "data/processed"
+  outputs_dir: "outputs"
+
+runtime:
+  use_llm: false
+  llm_provider: "none"
+  run_mode: "offline"
+  llm_model: "gemini-3.1-flash-lite-preview"
+  llm_temperature: 0.1
+  llm_max_retries: 2
+  llm_batch_size: 5
+  llm_max_batch_chars: 45000
+  llm_request_sleep_seconds: 2.0
+  cache_llm_responses: true
+  random_seed: 42
+  max_transcript_chars_for_llm: 12000
+
+vectorization:
+  provider: "scikit_learn_tfidf"
+  model_name: "TfidfVectorizer"
+  text_field: "analysis_text"
+
+clustering:
+  method: "tfidf_kmeans"
+  min_clusters: 4
+  max_clusters: 9
+  default_clusters: 6
+
+sentiment:
+  method: "hybrid_lexicon"
+  enable_utterance_sentiment: true
+  sentiment_window_count: 3
+
+risk_scoring:
+  high_risk_threshold: 0.70
+  medium_risk_threshold: 0.40
+
+output:
+  save_csv: true
+  save_parquet: true
+  save_charts: true

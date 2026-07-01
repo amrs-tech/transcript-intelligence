@@ -1,0 +1,13 @@
+owners:
+  Support:
+    signals: ["support", "ticket", "issue", "case", "troubleshoot", "escalation"]
+    default_action: "Review recurring issues, improve first-response quality, and create follow-up tasks."
+  Sales:
+    signals: ["renewal", "pricing", "contract", "value", "competitor", "churn"]
+    default_action: "Run account health follow-up and document commercial risk."
+  Product:
+    signals: ["feature", "roadmap", "missing", "usability", "feedback", "gap"]
+    default_action: "Group feedback into roadmap candidates with evidence and impact."
+  Engineering:
+    signals: ["bug", "api", "integration", "timeout", "deployment", "release"]
+    default_action: "Triage technical root causes and publish remediation status."

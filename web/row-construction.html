@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Row Construction</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f5f7;
+      --surface: #ffffff;
+      --surface-soft: #f8fafb;
+      --text: #18212b;
+      --muted: #5e6b78;
+      --line: #d8dee5;
+      --line-strong: #bcc7d2;
+      --accent: #146c78;
+      --accent-soft: #e4f1f3;
+      --code-bg: #f4f6f8;
+      --shadow: 0 10px 24px rgba(27, 39, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      letter-spacing: 0;
+    }
+
+    .topbar {
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 22px;
+      line-height: 1.2;
+      font-weight: 750;
+    }
+
+    h2 {
+      font-size: 16px;
+      line-height: 1.25;
+      font-weight: 750;
+    }
+
+    h3 {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .button {
+      height: 36px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .button svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 24px 32px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .card,
+    .section {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .card {
+      padding: 14px;
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .section {
+      overflow: hidden;
+    }
+
+    .section-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+
+    .section-body {
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .step {
+      min-height: 112px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+      display: grid;
+      gap: 6px;
+      align-content: start;
+    }
+
+    .step-number {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-title {
+      font-weight: 750;
+    }
+
+    .step-text,
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    code {
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      color: #243140;
+      font-family: Consolas, "SFMono-Regular", monospace;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .formula {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+      color: #243140;
+      font-family: Consolas, "SFMono-Regular", monospace;
+      font-size: 13px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1000px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f5f7f8;
+      color: #33414f;
+      border-bottom: 1px solid var(--line-strong);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    col.column-name {
+      width: 230px;
+    }
+
+    col.source-file {
+      width: 190px;
+    }
+
+    col.source-field {
+      width: 260px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 750;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .list-row {
+      display: grid;
+      grid-template-columns: 170px minmax(0, 1fr);
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .list-row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 980px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pipeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .topbar,
+      .page {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .pipeline,
+      .list-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>How Each CSV Row Is Constructed</h1>
+      <div class="subtitle">A row-by-row audit guide for <code>output/collated_transcript.csv</code></div>
+    </div>
+    <a class="button" href="/" title="Back to table">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      <span>Back</span>
+    </a>
+  </header>
+
+  <main class="page">
+    <section class="grid" aria-label="Core concepts">
+      <article class="card">
+        <h2>Row Grain</h2>
+        <p>One CSV row equals one item from <code>transcript.json.data[]</code>.</p>
+        <p class="muted">Meeting-level, summary-level, speaker, and attendance fields are repeated onto each utterance row from the same folder.</p>
+      </article>
+      <article class="card">
+        <h2>Folder Grain</h2>
+        <p>Each direct child folder in <code>dataset/</code> is treated as one meeting/session.</p>
+        <p class="muted">Adding a new folder with the same JSON files is enough. Regenerate the CSV and it is included.</p>
+      </article>
+      <article class="card">
+        <h2>Missing Data</h2>
+        <p>Missing optional values become blank cells.</p>
+        <p class="muted">Missing or malformed JSON files are recorded in <code>ingestion_warnings</code>.</p>
+      </article>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Pipeline</h2>
+        <span class="badge">Folder to rows</span>
+      </div>
+      <div class="section-body">
+        <div class="pipeline">
+          <div class="step">
+            <span class="step-number">1</span>
+            <div class="step-title">Scan folders</div>
+            <div class="step-text">Read every direct folder under <code>dataset/</code>.</div>
+          </div>
+          <div class="step">
+            <span class="step-number">2</span>
+            <div class="step-title">Load JSON files</div>
+            <div class="step-text">Load <code>meeting-info</code>, <code>summary</code>, <code>speaker-meta</code>, <code>speakers</code>, <code>events</code>, and <code>transcript</code>.</div>
+          </div>
+          <div class="step">
+            <span class="step-number">3</span>
+            <div class="step-title">Loop transcript</div>
+            <div class="step-text">For each <code>transcript.data[]</code> utterance, start one output row.</div>
+          </div>
+          <div class="step">
+            <span class="step-number">4</span>
+            <div class="step-title">Enrich row</div>
+            <div class="step-text">Attach meeting metadata, summary, speaker segment, and attendance data.</div>
+          </div>
+          <div class="step">
+            <span class="step-number">5</span>
+            <div class="step-title">Write CSV</div>
+            <div class="step-text">Write all rows in a stable column order to <code>output/collated_transcript.csv</code>.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Join Logic</h2>
+        <span class="badge">Exact rules</span>
+      </div>
+      <div class="section-body">
+        <div class="list">
+          <div class="list-row">
+            <div class="label">Meeting identity</div>
+            <div><code>meetingId</code> comes from <code>meeting-info.json</code>, then falls back to <code>summary.json.meetingId</code>, then the folder name.</div>
+          </div>
+          <div class="list-row">
+            <div class="label">Speaker name</div>
+            <div>The visible speaker comes directly from <code>transcript.json.data[].speaker_name</code>. <code>speaker_meta_name</code> is a cross-check from <code>speaker-meta.json[speaker_id]</code>.</div>
+          </div>
+          <div class="list-row">
+            <div class="label">Speaker segment</div>
+            <div>The script first uses the transcript row position to match <code>speakers.json[]</code>. If that is unavailable, it matches by speaker name and nearly identical start time.</div>
+          </div>
+          <div class="list-row">
+            <div class="label">Attendance</div>
+            <div><code>events.json</code> is grouped by <code>participantName</code>. The earliest Join and latest Leave times become join, leave, and attendance duration.</div>
+          </div>
+          <div class="list-row">
+            <div class="label">List values</div>
+            <div>Arrays such as topics, action items, emails, and invitees are flattened with <code> | </code> so spreadsheet tools keep them in one cell.</div>
+          </div>
+          <div class="list-row">
+            <div class="label">Durations</div>
+            <div>Utterance and attendance durations are computed as <code>max(0, end - start)</code> and written in seconds.</div>
+          </div>
+        </div>
+        <div class="formula">for each folder in dataset:
+  load the six JSON files
+  event_by_name = group events by participantName
+  for each transcript_row in transcript.data:
+    segment = speakers[row_position] or speaker+time fallback
+    event = event_by_name[transcript_row.speaker_name]
+    write one CSV row</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>JSON File Roles</h2>
+        <span class="badge">Inputs</span>
+      </div>
+      <div class="section-body">
+        <div class="table-wrap">
+          <table>
+            <colgroup>
+              <col class="source-file">
+              <col>
+              <col>
+            </colgroup>
+            <thead>
+              <tr>
+                <th>JSON file</th>
+                <th>Used for</th>
+                <th>Important fields</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>transcript.json</code></td>
+                <td>Creates the base row. Every <code>data[]</code> item becomes one CSV row.</td>
+                <td><code>sentence</code>, <code>speaker_name</code>, <code>speaker_id</code>, <code>sentimentType</code>, <code>time</code>, <code>endTime</code>, <code>averageConfidence</code>, <code>index</code></td>
+              </tr>
+              <tr>
+                <td><code>meeting-info.json</code></td>
+                <td>Adds meeting/session metadata repeated across all utterances in the folder.</td>
+                <td><code>meetingId</code>, <code>title</code>, <code>organizerEmail</code>, <code>host</code>, <code>startTime</code>, <code>endTime</code>, <code>duration</code>, <code>allEmails</code>, <code>invitees</code></td>
+              </tr>
+              <tr>
+                <td><code>summary.json</code></td>
+                <td>Adds meeting analysis fields repeated across all utterances in the folder.</td>
+                <td><code>summary</code>, <code>actionItems</code>, <code>topics</code>, <code>overallSentiment</code>, <code>sentimentScore</code>, <code>keyMoments</code></td>
+              </tr>
+              <tr>
+                <td><code>speaker-meta.json</code></td>
+                <td>Maps numeric speaker IDs to expected speaker names.</td>
+                <td>Object keys such as <code>"0"</code>, <code>"1"</code>, <code>"2"</code></td>
+              </tr>
+              <tr>
+                <td><code>speakers.json</code></td>
+                <td>Provides speaker segment timing as a validation/enrichment source.</td>
+                <td><code>speakerName</code>, <code>timestamp</code>, <code>endTimeTs</code></td>
+              </tr>
+              <tr>
+                <td><code>events.json</code></td>
+                <td>Provides participant join/leave attendance timing.</td>
+                <td><code>participantName</code>, <code>type</code>, <code>time</code>, <code>timestamp</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Column Mapping</h2>
+        <span class="badge">CSV output</span>
+      </div>
+      <div class="section-body">
+        <div class="table-wrap">
+          <table>
+            <colgroup>
+              <col class="column-name">
+              <col class="source-file">
+              <col class="source-field">
+              <col>
+            </colgroup>
+            <thead>
+              <tr>
+                <th>CSV column</th>
+                <th>Source file</th>
+                <th>Source field</th>
+                <th>Transform / notes</th>
+              </tr>
+            </thead>
+            <tbody id="mappingRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const mappings = [
+      ["source_folder", "dataset folder", "folder name", "Direct child folder name under dataset/."],
+      ["meeting_id", "meeting-info.json / summary.json", "meetingId", "Falls back to summary meetingId, then folder name."],
+      ["title", "meeting-info.json", "title", "Copied as-is."],
+      ["organizer_email", "meeting-info.json", "organizerEmail", "Copied as-is."],
+      ["host", "meeting-info.json", "host", "Copied as-is."],
+      ["start_time", "meeting-info.json", "startTime", "Copied as ISO timestamp string."],
+      ["end_time", "meeting-info.json", "endTime", "Copied as ISO timestamp string."],
+      ["duration_minutes", "meeting-info.json", "duration", "Copied as-is from meeting metadata."],
+      ["participant_count", "meeting-info.json", "allEmails", "Number of emails in allEmails when it is an array."],
+      ["all_emails", "meeting-info.json", "allEmails", "Array joined with pipe separators."],
+      ["invitees", "meeting-info.json", "invitees", "Array joined with pipe separators."],
+      ["utterance_index", "transcript.json", "data[].index", "Falls back to the zero-based transcript row position."],
+      ["speaker_id", "transcript.json", "data[].speaker_id", "Copied as-is."],
+      ["speaker_name", "transcript.json", "data[].speaker_name", "Copied as-is."],
+      ["speaker_meta_name", "speaker-meta.json", "[speaker_id]", "Lookup by speaker_id converted to a string key."],
+      ["sentence", "transcript.json", "data[].sentence", "Copied as-is; blank if missing."],
+      ["sentiment_type", "transcript.json", "data[].sentimentType", "Copied as-is."],
+      ["utterance_start_sec", "transcript.json", "data[].time", "Copied in seconds from transcript."],
+      ["utterance_end_sec", "transcript.json", "data[].endTime", "Copied in seconds from transcript."],
+      ["utterance_duration_sec", "transcript.json", "data[].time, data[].endTime", "Computed as max(0, endTime - time)."],
+      ["average_confidence", "transcript.json", "data[].averageConfidence", "Copied as-is."],
+      ["word_count", "transcript.json", "data[].sentence", "Count of whitespace-separated words."],
+      ["char_count", "transcript.json", "data[].sentence", "Character count of the sentence string."],
+      ["speaker_segment_start_sec", "speakers.json", "timestamp", "Matched by transcript row position; fallback by speaker name and start time."],
+      ["speaker_segment_end_sec", "speakers.json", "endTimeTs", "Matched using the same speaker segment rule."],
+      ["join_time_sec", "events.json", "participantName/type/time", "Earliest Join time for the transcript speaker."],
+      ["leave_time_sec", "events.json", "participantName/type/time", "Latest Leave time for the transcript speaker."],
+      ["attendance_duration_sec", "events.json", "Join/Leave time", "Computed as max(0, leave - join)."],
+      ["summary", "summary.json", "summary", "Repeated on every utterance row in the folder."],
+      ["action_items", "summary.json", "actionItems", "Array joined with pipe separators."],
+      ["topics", "summary.json", "topics", "Array joined with pipe separators."],
+      ["overall_sentiment", "summary.json", "overallSentiment", "Copied as-is."],
+      ["sentiment_score", "summary.json", "sentimentScore", "Copied as-is."],
+      ["key_moments", "summary.json", "keyMoments", "Each moment becomes time :: speaker :: type :: text, then moments are pipe-joined."],
+      ["ingestion_warnings", "ingestion runtime", "folder_warnings", "Missing, unreadable, malformed, or structurally unexpected inputs for that folder."]
+    ];
+
+    const tbody = document.getElementById("mappingRows");
+    mappings.forEach(([column, source, field, notes]) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><code>${column}</code></td>
+        <td>${source}</td>
+        <td><code>${field}</code></td>
+        <td>${notes}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+pandas
+numpy
+pydantic>=2.12.5,<3
+pyyaml
+scikit-learn
+matplotlib
+pyarrow
+python-dotenv
+rich
+tqdm
+google-genai

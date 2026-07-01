@@ -1,0 +1,54 @@
+themes:
+  - id: product_bug_or_defect
+    label: "Product bug or defect"
+    stakeholder_owner: ["Support", "Engineering", "Product"]
+    keywords: ["bug", "broken", "error", "not working", "failed", "failure", "crash", "issue", "defect", "known bug"]
+    recommended_action: "Prioritize defect triage, publish workaround guidance, and close the loop with affected accounts."
+
+  - id: integration_or_api_issue
+    label: "Integration/API issue"
+    stakeholder_owner: ["Engineering", "Support"]
+    keywords: ["api", "integration", "webhook", "timeout", "sync", "connector", "siem", "sso", "oauth", "endpoint"]
+    recommended_action: "Review integration reliability, improve diagnostics, and document supported configuration patterns."
+
+  - id: onboarding_or_training
+    label: "Onboarding/training friction"
+    stakeholder_owner: ["Customer Success", "Product"]
+    keywords: ["onboarding", "training", "setup", "implementation", "learn", "adoption", "enablement", "rollout"]
+    recommended_action: "Strengthen onboarding playbooks and identify product areas that require too much assisted setup."
+
+  - id: billing_or_pricing
+    label: "Billing/pricing concern"
+    stakeholder_owner: ["Support", "Sales", "Finance"]
+    keywords: ["billing", "invoice", "charge", "pricing", "cost", "contract", "commercial", "seat"]
+    recommended_action: "Route commercial concerns to account owners and improve pricing/invoice clarity."
+
+  - id: renewal_or_churn_risk
+    label: "Renewal/churn risk"
+    stakeholder_owner: ["Sales", "Customer Success", "Leadership"]
+    keywords: ["renewal", "cancel", "churn", "not seeing value", "contract", "competitor", "enterprise-tier", "trust"]
+    recommended_action: "Create an account recovery plan with executive ownership and measurable follow-up."
+
+  - id: feature_request
+    label: "Feature request/product gap"
+    stakeholder_owner: ["Product", "Engineering"]
+    keywords: ["feature", "request", "would like", "missing", "roadmap", "enhancement", "gap", "undocumented"]
+    recommended_action: "Aggregate evidence into roadmap discovery and publish decisions back to customer-facing teams."
+
+  - id: escalation_or_handoff
+    label: "Escalation/handoff"
+    stakeholder_owner: ["Support", "Engineering"]
+    keywords: ["escalate", "escalation", "handoff", "engineering", "follow up", "blocked", "tier", "urgent"]
+    recommended_action: "Tighten escalation SLAs and clarify handoff ownership between support and engineering."
+
+  - id: internal_planning_or_execution
+    label: "Internal planning/execution"
+    stakeholder_owner: ["Engineering", "Product"]
+    keywords: ["sprint", "planning", "roadmap", "dependency", "release", "deployment", "backlog", "architecture"]
+    recommended_action: "Use recurring themes to manage roadmap dependencies and release risk."
+
+  - id: positive_feedback_or_value
+    label: "Positive feedback/value realization"
+    stakeholder_owner: ["Sales", "Product", "Leadership"]
+    keywords: ["love", "helpful", "valuable", "works well", "saved time", "happy", "great", "excellent"]
+    recommended_action: "Capture value proof points for adoption stories, renewals, and product positioning."

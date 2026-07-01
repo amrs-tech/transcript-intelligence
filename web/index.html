@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url=/viewer.html">
+  <title>Transcript Intelligence</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f8fa;
+      --panel: #ffffff;
+      --text: #1d242d;
+      --muted: #647181;
+      --line: #d8dee6;
+      --accent: #176b7a;
+      --accent-strong: #0c5162;
+      --warn: #a75216;
+      --good: #247048;
+      --negative: #a73934;
+      --neutral: #596675;
+      --shadow: 0 10px 25px rgba(21, 31, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+    }
+
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      min-width: 220px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.2;
+      font-weight: 650;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 68vw;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .button {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      height: 36px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .button:hover {
+      border-color: var(--accent);
+    }
+
+    .button.primary:hover {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+    }
+
+    .button svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      flex: 0 0 auto;
+    }
+
+    .filters {
+      padding: 14px 24px;
+      display: grid;
+      grid-template-columns: minmax(220px, 1.5fr) repeat(4, minmax(150px, 1fr));
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+      background: #eef3f5;
+    }
+
+    .field {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    input,
+    select {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      padding: 0 10px;
+      min-width: 0;
+    }
+
+    input:focus,
+    select:focus,
+    button:focus,
+    a:focus {
+      outline: 2px solid rgba(23, 107, 122, 0.28);
+      outline-offset: 1px;
+    }
+
+    .content {
+      padding: 18px 24px 24px;
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      margin-top: 4px;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: auto;
+      max-height: calc(100vh - 260px);
+      min-height: 360px;
+    }
+
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      min-width: 1500px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: top;
+      max-width: 360px;
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f4f6f8;
+      z-index: 1;
+      color: #334150;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      border-bottom: 1px solid #c5ced8;
+    }
+
+    tr:hover td {
+      background: #f8fbfc;
+    }
+
+    .sentence {
+      min-width: 320px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #edf1f5;
+      color: var(--neutral);
+      white-space: nowrap;
+    }
+
+    .badge.positive {
+      background: #e7f3ec;
+      color: var(--good);
+    }
+
+    .badge.negative {
+      background: #f7e9e8;
+      color: var(--negative);
+    }
+
+    .badge.mixed {
+      background: #fff1df;
+      color: var(--warn);
+    }
+
+    .empty,
+    .error {
+      padding: 24px;
+      color: var(--muted);
+    }
+
+    .error {
+      color: var(--negative);
+    }
+
+    @media (max-width: 980px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .table-wrap {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .topbar,
+      .filters,
+      .content {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .filters,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Transcript Intelligence</h1>
+        <div class="meta" id="meta">Loading data</div>
+      </div>
+      <div class="actions">
+        <button class="button primary" id="regenerate" type="button" title="Regenerate CSV">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h4"/><path d="M6 22v-4H2"/></svg>
+          <span>Regenerate</span>
+        </button>
+        <a class="button" href="/download/collated_transcript.csv" title="Download CSV">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span>CSV</span>
+        </a>
+      </div>
+    </header>
+
+    <section class="filters" aria-label="Filters">
+      <div class="field">
+        <label for="search">Search</label>
+        <input id="search" type="search" placeholder="Title, speaker, sentence, topic">
+      </div>
+      <div class="field">
+        <label for="meetingFilter">Meeting</label>
+        <select id="meetingFilter"></select>
+      </div>
+      <div class="field">
+        <label for="speakerFilter">Speaker</label>
+        <select id="speakerFilter"></select>
+      </div>
+      <div class="field">
+        <label for="sentimentFilter">Sentiment</label>
+        <select id="sentimentFilter"></select>
+      </div>
+      <div class="field">
+        <label for="confidenceFilter">Min Confidence</label>
+        <input id="confidenceFilter" type="number" min="0" max="1" step="0.01" placeholder="0.90">
+      </div>
+    </section>
+
+    <section class="content">
+      <div class="stats" id="stats"></div>
+      <div class="table-wrap">
+        <table>
+          <thead id="thead"></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const preferredColumns = [
+      "start_time",
+      "title",
+      "speaker_name",
+      "sentiment_type",
+      "utterance_start_sec",
+      "utterance_duration_sec",
+      "average_confidence",
+      "sentence",
+      "topics",
+      "action_items",
+      "overall_sentiment",
+      "sentiment_score",
+      "meeting_id"
+    ];
+
+    let rows = [];
+    let columns = [];
+    let sortColumn = "start_time";
+    let sortDirection = "asc";
+
+    const elements = {
+      meta: document.getElementById("meta"),
+      stats: document.getElementById("stats"),
+      thead: document.getElementById("thead"),
+      tbody: document.getElementById("tbody"),
+      search: document.getElementById("search"),
+      meeting: document.getElementById("meetingFilter"),
+      speaker: document.getElementById("speakerFilter"),
+      sentiment: document.getElementById("sentimentFilter"),
+      confidence: document.getElementById("confidenceFilter"),
+      regenerate: document.getElementById("regenerate")
+    };
+
+    function compactNumber(value) {
+      return new Intl.NumberFormat().format(value);
+    }
+
+    function uniqueValues(key) {
+      return [...new Set(rows.map(row => row[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    }
+
+    function fillSelect(select, values, label) {
+      const current = select.value;
+      select.innerHTML = `<option value="">All ${label}</option>`;
+      values.forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+      });
+      if (values.includes(current)) {
+        select.value = current;
+      }
+    }
+
+    function setupFilters() {
+      fillSelect(elements.meeting, uniqueValues("title"), "meetings");
+      fillSelect(elements.speaker, uniqueValues("speaker_name"), "speakers");
+      fillSelect(elements.sentiment, uniqueValues("sentiment_type"), "sentiments");
+    }
+
+    function selectedRows() {
+      const query = elements.search.value.trim().toLowerCase();
+      const minConfidence = Number.parseFloat(elements.confidence.value);
+
+      return rows.filter(row => {
+        if (elements.meeting.value && row.title !== elements.meeting.value) return false;
+        if (elements.speaker.value && row.speaker_name !== elements.speaker.value) return false;
+        if (elements.sentiment.value && row.sentiment_type !== elements.sentiment.value) return false;
+        if (!Number.isNaN(minConfidence)) {
+          const confidence = Number.parseFloat(row.average_confidence || "0");
+          if (Number.isNaN(confidence) || confidence < minConfidence) return false;
+        }
+        if (!query) return true;
+        return [
+          row.title,
+          row.speaker_name,
+          row.sentence,
+          row.topics,
+          row.action_items,
+          row.overall_sentiment
+        ].join(" ").toLowerCase().includes(query);
+      });
+    }
+
+    function compareValues(a, b) {
+      const left = a[sortColumn] ?? "";
+      const right = b[sortColumn] ?? "";
+      const leftNumber = Number.parseFloat(left);
+      const rightNumber = Number.parseFloat(right);
+      let result;
+
+      if (!Number.isNaN(leftNumber) && !Number.isNaN(rightNumber)) {
+        result = leftNumber - rightNumber;
+      } else {
+        result = String(left).localeCompare(String(right), undefined, { numeric: true, sensitivity: "base" });
+      }
+      return sortDirection === "asc" ? result : -result;
+    }
+
+    function visibleColumns() {
+      const preferred = preferredColumns.filter(column => columns.includes(column));
+      const extras = columns.filter(column => !preferredColumns.includes(column));
+      return [...preferred, ...extras];
+    }
+
+    function renderStats(filteredRows) {
+      const meetings = new Set(filteredRows.map(row => row.meeting_id).filter(Boolean)).size;
+      const speakers = new Set(filteredRows.map(row => row.speaker_name).filter(Boolean)).size;
+      const confidenceValues = filteredRows
+        .map(row => Number.parseFloat(row.average_confidence))
+        .filter(value => !Number.isNaN(value));
+      const avgConfidence = confidenceValues.length
+        ? (confidenceValues.reduce((sum, value) => sum + value, 0) / confidenceValues.length).toFixed(2)
+        : "-";
+      const negative = filteredRows.filter(row => String(row.sentiment_type).toLowerCase().includes("negative")).length;
+      const positive = filteredRows.filter(row => String(row.sentiment_type).toLowerCase().includes("positive")).length;
+      const stats = [
+        ["Rows", compactNumber(filteredRows.length)],
+        ["Meetings", compactNumber(meetings)],
+        ["Speakers", compactNumber(speakers)],
+        ["Avg Confidence", avgConfidence],
+        ["Pos / Neg", `${compactNumber(positive)} / ${compactNumber(negative)}`]
+      ];
+
+      elements.stats.innerHTML = "";
+      stats.forEach(([label, value]) => {
+        const stat = document.createElement("div");
+        stat.className = "stat";
+        stat.innerHTML = `<div class="stat-value">${value}</div><div class="stat-label">${label}</div>`;
+        elements.stats.appendChild(stat);
+      });
+    }
+
+    function sentimentBadge(value) {
+      const text = value || "";
+      const lower = text.toLowerCase();
+      let className = "badge";
+      if (lower.includes("positive")) className += " positive";
+      if (lower.includes("negative")) className += " negative";
+      if (lower.includes("mixed")) className += " mixed";
+      const span = document.createElement("span");
+      span.className = className;
+      span.textContent = text || "-";
+      return span;
+    }
+
+    function renderTable(filteredRows) {
+      const tableColumns = visibleColumns();
+      elements.thead.innerHTML = "";
+      elements.tbody.innerHTML = "";
+
+      const headerRow = document.createElement("tr");
+      tableColumns.forEach(column => {
+        const th = document.createElement("th");
+        th.textContent = column.replaceAll("_", " ");
+        if (column === sortColumn) {
+          th.textContent += sortDirection === "asc" ? " ASC" : " DESC";
+        }
+        th.addEventListener("click", () => {
+          if (sortColumn === column) {
+            sortDirection = sortDirection === "asc" ? "desc" : "asc";
+          } else {
+            sortColumn = column;
+            sortDirection = "asc";
+          }
+          render();
+        });
+        headerRow.appendChild(th);
+      });
+      elements.thead.appendChild(headerRow);
+
+      if (!filteredRows.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = tableColumns.length || 1;
+        cell.className = "empty";
+        cell.textContent = "No rows match the current filters.";
+        row.appendChild(cell);
+        elements.tbody.appendChild(row);
+        return;
+      }
+
+      filteredRows.slice(0, 1000).forEach(row => {
+        const tr = document.createElement("tr");
+        tableColumns.forEach(column => {
+          const td = document.createElement("td");
+          if (column === "sentence") td.className = "sentence";
+          if (column.includes("sentiment")) {
+            td.appendChild(sentimentBadge(row[column]));
+          } else {
+            td.textContent = row[column] || "";
+          }
+          tr.appendChild(td);
+        });
+        elements.tbody.appendChild(tr);
+      });
+    }
+
+    function render() {
+      const filteredRows = selectedRows().sort(compareValues);
+      renderStats(filteredRows);
+      renderTable(filteredRows);
+      const limited = filteredRows.length > 1000 ? " showing first 1,000" : "";
+      elements.meta.textContent = `${compactNumber(filteredRows.length)} of ${compactNumber(rows.length)} rows${limited}`;
+    }
+
+    async function loadData() {
+      elements.meta.textContent = "Loading data";
+      const response = await fetch("/api/data");
+      if (!response.ok) throw new Error(`Data request failed: ${response.status}`);
+      const data = await response.json();
+      rows = data.rows || [];
+      columns = data.columns || [];
+      setupFilters();
+      render();
+      const generated = data.generatedAt ? new Date(data.generatedAt).toLocaleString() : "";
+      if (generated) {
+        elements.meta.textContent += `, generated ${generated}`;
+      }
+    }
+
+    async function regenerate() {
+      elements.regenerate.disabled = true;
+      elements.meta.textContent = "Regenerating CSV";
+      try {
+        const response = await fetch("/api/regenerate", { method: "POST" });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.error || "Regeneration failed");
+        await loadData();
+      } catch (error) {
+        elements.tbody.innerHTML = `<tr><td class="error" colspan="1">${error.message}</td></tr>`;
+      } finally {
+        elements.regenerate.disabled = false;
+      }
+    }
+
+    [elements.search, elements.meeting, elements.speaker, elements.sentiment, elements.confidence].forEach(element => {
+      element.addEventListener("input", render);
+      element.addEventListener("change", render);
+    });
+    elements.regenerate.addEventListener("click", regenerate);
+
+    loadData().catch(error => {
+      elements.meta.textContent = "Unable to load data";
+      elements.tbody.innerHTML = `<tr><td class="error" colspan="1">${error.message}</td></tr>`;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "status": "completed",
+  "workflow": "gemini",
+  "completed_calls": 100,
+  "total_calls": 100,
+  "percent_complete": 100.0,
+  "last_call_id": "01KQFFC0F889AE8CFEE7A00D",
+  "message": "Gemini workflow completed and outputs are being saved."
+}

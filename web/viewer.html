@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transcript Intelligence</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f5f7;
+      --surface: #ffffff;
+      --surface-soft: #f8fafb;
+      --text: #18212b;
+      --muted: #5e6b78;
+      --line: #d8dee5;
+      --line-strong: #bcc7d2;
+      --accent: #146c78;
+      --accent-soft: #e4f1f3;
+      --focus: rgba(20, 108, 120, 0.24);
+      --positive: #1f7049;
+      --negative: #a23b35;
+      --mixed: #a65b13;
+      --neutral: #526272;
+      --shadow: 0 10px 24px rgba(27, 39, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+    }
+
+    .topbar {
+      min-height: 72px;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .meta {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 70vw;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .button {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .button:hover {
+      border-color: var(--accent);
+    }
+
+    .button:disabled {
+      cursor: progress;
+      opacity: 0.68;
+    }
+
+    .button svg {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .filters {
+      padding: 14px 22px;
+      display: grid;
+      grid-template-columns: minmax(260px, 1.6fr) minmax(180px, 1fr) minmax(150px, 0.8fr) minmax(140px, 0.7fr) minmax(120px, 0.55fr);
+      gap: 10px;
+      background: #edf2f4;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .field {
+      display: grid;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input,
+    select {
+      width: 100%;
+      height: 36px;
+      min-width: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 10px;
+    }
+
+    input:focus,
+    select:focus,
+    button:focus,
+    a:focus,
+    tr:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+    }
+
+    .content {
+      min-width: 0;
+      padding: 16px 22px 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .main-column {
+      min-width: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(128px, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      min-width: 0;
+      min-height: 74px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-value {
+      font-size: 23px;
+      line-height: 1.1;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .table-shell {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      max-height: calc(100vh - 255px);
+      min-height: 430px;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1180px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+
+    col.col-date {
+      width: 145px;
+    }
+
+    col.col-meeting {
+      width: 220px;
+    }
+
+    col.col-speaker {
+      width: 130px;
+    }
+
+    col.col-sentiment {
+      width: 105px;
+    }
+
+    col.col-time,
+    col.col-duration,
+    col.col-confidence {
+      width: 80px;
+    }
+
+    col.col-sentence {
+      width: 340px;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+      overflow: hidden;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f5f7f8;
+      color: #33414f;
+      border-bottom: 1px solid var(--line-strong);
+      font-size: 12px;
+      font-weight: 750;
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    td {
+      height: 58px;
+      color: #26313d;
+      background: var(--surface);
+    }
+
+    tbody tr {
+      cursor: pointer;
+    }
+
+    tbody tr:hover td {
+      background: #f8fbfc;
+    }
+
+    tbody tr.selected td {
+      background: var(--accent-soft);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .date-cell,
+    .number-cell {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .number-cell {
+      text-align: right;
+    }
+
+    .truncate {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sentence-preview {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.32;
+      max-height: 38px;
+    }
+
+    .badge {
+      max-width: 100%;
+      min-height: 24px;
+      padding: 3px 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 750;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: #edf1f4;
+      color: var(--neutral);
+    }
+
+    .badge.positive {
+      background: #e5f2eb;
+      color: var(--positive);
+    }
+
+    .badge.negative {
+      background: #f6e7e5;
+      color: var(--negative);
+    }
+
+    .badge.mixed {
+      background: #fff0dc;
+      color: var(--mixed);
+    }
+
+    .details {
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .details-header {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+
+    .details-title {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.3;
+      font-weight: 750;
+    }
+
+    .details-subtitle {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .details-body {
+      max-height: calc(100vh - 122px);
+      overflow: auto;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .detail-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .detail-heading {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: minmax(112px, 0.7fr) minmax(0, 1fr);
+      gap: 7px 10px;
+    }
+
+    .detail-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .detail-value {
+      min-width: 0;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .long-text {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fbfcfd;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .empty,
+    .error {
+      padding: 28px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .error {
+      color: var(--negative);
+    }
+
+    @media (max-width: 1500px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .details {
+        position: static;
+        max-height: none;
+      }
+
+      .details-body {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 940px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .meta {
+        max-width: 100%;
+      }
+
+      .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .table-scroll {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .topbar,
+      .filters,
+      .content {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .filters,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Transcript Intelligence</h1>
+        <div class="meta" id="meta">Loading data</div>
+      </div>
+      <div class="actions">
+        <button class="button primary" id="regenerate" type="button" title="Regenerate CSV">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h4"/><path d="M6 22v-4H2"/></svg>
+          <span>Regenerate</span>
+        </button>
+        <a class="button" href="/download/collated_transcript.csv" title="Download CSV">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 5 5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span>CSV</span>
+        </a>
+        <a class="button" href="/row-construction.html" target="_blank" rel="noopener" title="Open row construction guide">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>
+          <span>Rows</span>
+        </a>
+      </div>
+    </header>
+
+    <section class="filters" aria-label="Filters">
+      <div class="field">
+        <label for="search">Search</label>
+        <input id="search" type="search" placeholder="Meeting, speaker, transcript, topic">
+      </div>
+      <div class="field">
+        <label for="meetingFilter">Meeting</label>
+        <select id="meetingFilter"></select>
+      </div>
+      <div class="field">
+        <label for="speakerFilter">Speaker</label>
+        <select id="speakerFilter"></select>
+      </div>
+      <div class="field">
+        <label for="sentimentFilter">Sentiment</label>
+        <select id="sentimentFilter"></select>
+      </div>
+      <div class="field">
+        <label for="confidenceFilter">Min Confidence</label>
+        <input id="confidenceFilter" type="number" min="0" max="1" step="0.01" placeholder="0.90">
+      </div>
+    </section>
+
+    <section class="content">
+      <div class="main-column">
+        <div class="stats" id="stats"></div>
+        <div class="table-shell">
+          <div class="table-scroll">
+            <table>
+              <colgroup>
+                <col class="col-date">
+                <col class="col-meeting">
+                <col class="col-speaker">
+                <col class="col-sentiment">
+                <col class="col-time">
+                <col class="col-duration">
+                <col class="col-confidence">
+                <col class="col-sentence">
+              </colgroup>
+              <thead id="thead"></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <aside class="details" id="details" aria-label="Details">
+        <div class="details-header">
+          <h2 class="details-title" id="detailsTitle">Details</h2>
+          <div class="details-subtitle" id="detailsSubtitle">No row selected</div>
+        </div>
+        <div class="details-body" id="detailsBody"></div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const tableColumns = [
+      { key: "start_time", label: "Date", className: "date-cell", value: row => formatDate(row.start_time) },
+      { key: "title", label: "Meeting", value: row => row.title },
+      { key: "speaker_name", label: "Speaker", value: row => row.speaker_name },
+      { key: "sentiment_type", label: "Sentiment", badge: true, value: row => row.sentiment_type },
+      { key: "utterance_start_sec", label: "Start", className: "number-cell", value: row => formatSeconds(row.utterance_start_sec) },
+      { key: "utterance_duration_sec", label: "Length", className: "number-cell", value: row => formatSeconds(row.utterance_duration_sec) },
+      { key: "average_confidence", label: "Conf.", className: "number-cell", value: row => formatPercent(row.average_confidence) },
+      { key: "sentence", label: "Transcript", sentence: true, value: row => row.sentence }
+    ];
+
+    let rows = [];
+    let columns = [];
+    let selectedRow = null;
+    let sortColumn = "start_time";
+    let sortDirection = "asc";
+
+    const elements = {
+      meta: document.getElementById("meta"),
+      stats: document.getElementById("stats"),
+      thead: document.getElementById("thead"),
+      tbody: document.getElementById("tbody"),
+      search: document.getElementById("search"),
+      meeting: document.getElementById("meetingFilter"),
+      speaker: document.getElementById("speakerFilter"),
+      sentiment: document.getElementById("sentimentFilter"),
+      confidence: document.getElementById("confidenceFilter"),
+      regenerate: document.getElementById("regenerate"),
+      detailsTitle: document.getElementById("detailsTitle"),
+      detailsSubtitle: document.getElementById("detailsSubtitle"),
+      detailsBody: document.getElementById("detailsBody")
+    };
+
+    function compactNumber(value) {
+      return new Intl.NumberFormat().format(value);
+    }
+
+    function parseNumber(value) {
+      const parsed = Number.parseFloat(value);
+      return Number.isNaN(parsed) ? null : parsed;
+    }
+
+    function formatSeconds(value) {
+      const seconds = parseNumber(value);
+      if (seconds === null) return "";
+      const minutes = Math.floor(seconds / 60);
+      const remainder = Math.round(seconds % 60).toString().padStart(2, "0");
+      return `${minutes}:${remainder}`;
+    }
+
+    function formatPercent(value) {
+      const number = parseNumber(value);
+      if (number === null) return "";
+      return `${Math.round(number * 100)}%`;
+    }
+
+    function formatDate(value) {
+      if (!value) return "";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+      return date.toLocaleString([], {
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function uniqueValues(key) {
+      return [...new Set(rows.map(row => row[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    }
+
+    function fillSelect(select, values, label) {
+      const current = select.value;
+      select.innerHTML = "";
+      const allOption = document.createElement("option");
+      allOption.value = "";
+      allOption.textContent = `All ${label}`;
+      select.appendChild(allOption);
+
+      values.forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+      });
+
+      if (values.includes(current)) {
+        select.value = current;
+      }
+    }
+
+    function setupFilters() {
+      fillSelect(elements.meeting, uniqueValues("title"), "meetings");
+      fillSelect(elements.speaker, uniqueValues("speaker_name"), "speakers");
+      fillSelect(elements.sentiment, uniqueValues("sentiment_type"), "sentiments");
+    }
+
+    function selectedRows() {
+      const query = elements.search.value.trim().toLowerCase();
+      const minConfidence = parseNumber(elements.confidence.value);
+
+      return rows.filter(row => {
+        if (elements.meeting.value && row.title !== elements.meeting.value) return false;
+        if (elements.speaker.value && row.speaker_name !== elements.speaker.value) return false;
+        if (elements.sentiment.value && row.sentiment_type !== elements.sentiment.value) return false;
+        if (minConfidence !== null) {
+          const confidence = parseNumber(row.average_confidence);
+          if (confidence === null || confidence < minConfidence) return false;
+        }
+        if (!query) return true;
+        return [
+          row.title,
+          row.speaker_name,
+          row.sentence,
+          row.topics,
+          row.action_items,
+          row.overall_sentiment,
+          row.meeting_id
+        ].join(" ").toLowerCase().includes(query);
+      });
+    }
+
+    function compareValues(a, b) {
+      const left = a[sortColumn] ?? "";
+      const right = b[sortColumn] ?? "";
+      const leftNumber = parseNumber(left);
+      const rightNumber = parseNumber(right);
+      let result;
+
+      if (leftNumber !== null && rightNumber !== null) {
+        result = leftNumber - rightNumber;
+      } else {
+        result = String(left).localeCompare(String(right), undefined, {
+          numeric: true,
+          sensitivity: "base"
+        });
+      }
+      return sortDirection === "asc" ? result : -result;
+    }
+
+    function renderStats(filteredRows) {
+      const meetings = new Set(filteredRows.map(row => row.meeting_id).filter(Boolean)).size;
+      const speakers = new Set(filteredRows.map(row => row.speaker_name).filter(Boolean)).size;
+      const confidenceValues = filteredRows
+        .map(row => parseNumber(row.average_confidence))
+        .filter(value => value !== null);
+      const avgConfidence = confidenceValues.length
+        ? formatPercent(confidenceValues.reduce((sum, value) => sum + value, 0) / confidenceValues.length)
+        : "-";
+      const negative = filteredRows.filter(row => String(row.sentiment_type).toLowerCase().includes("negative")).length;
+      const positive = filteredRows.filter(row => String(row.sentiment_type).toLowerCase().includes("positive")).length;
+      const stats = [
+        ["Rows", compactNumber(filteredRows.length)],
+        ["Meetings", compactNumber(meetings)],
+        ["Speakers", compactNumber(speakers)],
+        ["Avg Confidence", avgConfidence],
+        ["Positive / Negative", `${compactNumber(positive)} / ${compactNumber(negative)}`]
+      ];
+
+      elements.stats.innerHTML = "";
+      stats.forEach(([label, value]) => {
+        const stat = document.createElement("div");
+        stat.className = "stat";
+        stat.innerHTML = `<div class="stat-value">${value}</div><div class="stat-label">${label}</div>`;
+        elements.stats.appendChild(stat);
+      });
+    }
+
+    function sentimentBadge(value) {
+      const text = value || "-";
+      const lower = text.toLowerCase();
+      let className = "badge";
+      if (lower.includes("positive")) className += " positive";
+      if (lower.includes("negative")) className += " negative";
+      if (lower.includes("mixed")) className += " mixed";
+
+      const span = document.createElement("span");
+      span.className = className;
+      span.textContent = text;
+      span.title = text;
+      return span;
+    }
+
+    function renderTable(filteredRows) {
+      elements.thead.innerHTML = "";
+      elements.tbody.innerHTML = "";
+
+      const headerRow = document.createElement("tr");
+      tableColumns.forEach(column => {
+        const th = document.createElement("th");
+        th.textContent = column.label;
+        if (column.key === sortColumn) {
+          th.textContent += sortDirection === "asc" ? " ASC" : " DESC";
+        }
+        th.addEventListener("click", () => {
+          if (sortColumn === column.key) {
+            sortDirection = sortDirection === "asc" ? "desc" : "asc";
+          } else {
+            sortColumn = column.key;
+            sortDirection = "asc";
+          }
+          render();
+        });
+        headerRow.appendChild(th);
+      });
+      elements.thead.appendChild(headerRow);
+
+      if (!filteredRows.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = tableColumns.length;
+        cell.className = "empty";
+        cell.textContent = "No rows match the current filters.";
+        row.appendChild(cell);
+        elements.tbody.appendChild(row);
+        renderDetails(null);
+        return;
+      }
+
+      if (!selectedRow || !filteredRows.includes(selectedRow)) {
+        selectedRow = filteredRows[0];
+      }
+
+      filteredRows.slice(0, 1000).forEach(row => {
+        const tr = document.createElement("tr");
+        tr.tabIndex = 0;
+        if (row === selectedRow) tr.className = "selected";
+        tr.addEventListener("click", () => {
+          selectedRow = row;
+          renderDetails(row);
+          [...elements.tbody.querySelectorAll("tr")].forEach(item => item.classList.remove("selected"));
+          tr.classList.add("selected");
+        });
+        tr.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            tr.click();
+          }
+        });
+
+        tableColumns.forEach(column => {
+          const td = document.createElement("td");
+          const value = column.value(row) || "";
+          if (column.className) td.className = column.className;
+          if (column.badge) {
+            td.appendChild(sentimentBadge(value));
+          } else if (column.sentence) {
+            const span = document.createElement("span");
+            span.className = "sentence-preview";
+            span.textContent = value;
+            span.title = row.sentence || "";
+            td.appendChild(span);
+          } else {
+            const span = document.createElement("span");
+            span.className = "truncate";
+            span.textContent = value;
+            span.title = value;
+            td.appendChild(span);
+          }
+          tr.appendChild(td);
+        });
+        elements.tbody.appendChild(tr);
+      });
+
+      renderDetails(selectedRow);
+    }
+
+    function detailPair(label, value) {
+      const safeValue = value || "-";
+      return `<div class="detail-label">${label}</div><div class="detail-value">${escapeHtml(safeValue)}</div>`;
+    }
+
+    function detailGroup(title, pairs) {
+      return `
+        <section class="detail-group">
+          <div class="detail-heading">${title}</div>
+          <div class="detail-grid">${pairs.join("")}</div>
+        </section>
+      `;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function renderDetails(row) {
+      if (!row) {
+        elements.detailsTitle.textContent = "Details";
+        elements.detailsSubtitle.textContent = "No row selected";
+        elements.detailsBody.innerHTML = "";
+        return;
+      }
+
+      elements.detailsTitle.textContent = row.speaker_name || "Transcript row";
+      elements.detailsSubtitle.textContent = `${formatDate(row.start_time)} | ${formatSeconds(row.utterance_start_sec)} start`;
+      elements.detailsBody.innerHTML = [
+        detailGroup("Meeting", [
+          detailPair("Title", row.title),
+          detailPair("Meeting ID", row.meeting_id),
+          detailPair("Start", formatDate(row.start_time)),
+          detailPair("End", formatDate(row.end_time)),
+          detailPair("Duration", row.duration_minutes ? `${row.duration_minutes} min` : ""),
+          detailPair("Host", row.host)
+        ]),
+        detailGroup("Utterance", [
+          detailPair("Speaker", row.speaker_name),
+          detailPair("Speaker ID", row.speaker_id),
+          detailPair("Sentiment", row.sentiment_type),
+          detailPair("Start", formatSeconds(row.utterance_start_sec)),
+          detailPair("End", formatSeconds(row.utterance_end_sec)),
+          detailPair("Length", formatSeconds(row.utterance_duration_sec)),
+          detailPair("Confidence", formatPercent(row.average_confidence))
+        ]),
+        `<section class="detail-group"><div class="detail-heading">Transcript</div><div class="long-text">${escapeHtml(row.sentence || "-")}</div></section>`,
+        `<section class="detail-group"><div class="detail-heading">Summary</div><div class="long-text">${escapeHtml(row.summary || "-")}</div></section>`,
+        detailGroup("Analysis", [
+          detailPair("Topics", row.topics),
+          detailPair("Action Items", row.action_items),
+          detailPair("Overall Sentiment", row.overall_sentiment),
+          detailPair("Sentiment Score", row.sentiment_score),
+          detailPair("Key Moments", row.key_moments)
+        ]),
+        detailGroup("Attendance", [
+          detailPair("Join", formatSeconds(row.join_time_sec)),
+          detailPair("Leave", formatSeconds(row.leave_time_sec)),
+          detailPair("Attendance", formatSeconds(row.attendance_duration_sec)),
+          detailPair("Invitees", row.invitees)
+        ])
+      ].join("");
+    }
+
+    function render() {
+      const filteredRows = selectedRows().sort(compareValues);
+      renderStats(filteredRows);
+      renderTable(filteredRows);
+      const limited = filteredRows.length > 1000 ? " showing first 1,000" : "";
+      elements.meta.textContent = `${compactNumber(filteredRows.length)} of ${compactNumber(rows.length)} rows${limited}`;
+    }
+
+    async function loadData() {
+      elements.meta.textContent = "Loading data";
+      const response = await fetch("/api/data");
+      if (!response.ok) throw new Error(`Data request failed: ${response.status}`);
+      const data = await response.json();
+      rows = (data.rows || []).map((row, index) => ({ ...row, __rowIndex: index }));
+      columns = data.columns || [];
+      selectedRow = rows[0] || null;
+      setupFilters();
+      render();
+      const generated = data.generatedAt ? new Date(data.generatedAt).toLocaleString() : "";
+      if (generated) {
+        elements.meta.textContent += ` | generated ${generated}`;
+      }
+    }
+
+    async function regenerate() {
+      elements.regenerate.disabled = true;
+      elements.meta.textContent = "Regenerating CSV";
+      try {
+        const response = await fetch("/api/regenerate", { method: "POST" });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.error || "Regeneration failed");
+        await loadData();
+      } catch (error) {
+        elements.tbody.innerHTML = `<tr><td class="error" colspan="${tableColumns.length}">${escapeHtml(error.message)}</td></tr>`;
+      } finally {
+        elements.regenerate.disabled = false;
+      }
+    }
+
+    [elements.search, elements.meeting, elements.speaker, elements.sentiment, elements.confidence].forEach(element => {
+      element.addEventListener("input", render);
+      element.addEventListener("change", render);
+    });
+    elements.regenerate.addEventListener("click", regenerate);
+
+    loadData().catch(error => {
+      elements.meta.textContent = "Unable to load data";
+      elements.tbody.innerHTML = `<tr><td class="error" colspan="${tableColumns.length}">${escapeHtml(error.message)}</td></tr>`;
+    });
+  </script>
+</body>
+</html>
